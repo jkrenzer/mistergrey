@@ -1,0 +1,95 @@
+[project]
+name = "mistergrey"
+version = "0.1.0"
+description = "Stage 0 tooling for Mister Grey"
+requires-python = ">=3.14,<4.0"
+dependencies = []
+
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.group.dev.dependencies]
+mistergrey-backend = { path = "backend", develop = true }
+poetry = ">=2.3.3,<3.0"
+poethepoet = "^0.49.0"
+pytest = "^9.2.0"
+coverage = "^7.18.0"
+mypy = "^2.4.1"
+ruff = "^0.17.6"
+sphinx = "^9.2.0"
+myst-parser = "^5.2.0"
+pytest-benchmark = "^5.3.1"
+commitizen = "^4.20.1"
+prek = "^0.6.0"
+diff-cover = "^11.0.5"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+branch = true
+source = ["backend/src"]
+data_file = "backend/.coverage"
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100
+
+[tool.ruff]
+target-version = "py314"
+src = ["backend/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["backend/src", "backend/tests", "backend/benchmarks"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+version_scheme = "pep440"
+version_files = [
+    "backend/pyproject.toml:^version =",
+    "backend/src/mistergrey_backend/__init__.py:^__version__ =",
+]
+tag_format = "v$version"
+update_changelog_on_bump = true
+
+[tool.poe.tasks]
+setup = { sequence = ["setup-python", "setup-frontend"], help = "Install Python and frontend dependencies" }
+setup-python = ".venv/bin/poetry install --with dev"
+setup-frontend = "npm --prefix frontend/admin ci"
+lint = { sequence = ["lint-python", "lint-frontend"] }
+lint-python = ".venv/bin/ruff check backend"
+lint-frontend = "npm --prefix frontend/admin run lint"
+format = { sequence = ["format-python", "format-frontend"] }
+format-python = ".venv/bin/ruff format backend"
+format-frontend = "npm --prefix frontend/admin run format"
+format-check = { sequence = ["format-check-python", "format-check-frontend"] }
+format-check-python = ".venv/bin/ruff format --check backend"
+format-check-frontend = "npm --prefix frontend/admin run format:check"
+type = { sequence = ["type-python", "type-frontend"] }
+type-python = ".venv/bin/mypy"
+type-frontend = "npm --prefix frontend/admin run typecheck"
+test = { sequence = ["test-python", "test-frontend"] }
+test-python = ".venv/bin/pytest backend/tests --benchmark-disable"
+test-frontend = "npm --prefix frontend/admin run test"
+coverage = { sequence = ["coverage-python", "coverage-frontend"] }
+coverage-python = { sequence = ["coverage-run-python", "coverage-report-python", "coverage-xml-python"] }
+coverage-run-python = ".venv/bin/coverage run -m pytest backend/tests --benchmark-disable"
+coverage-report-python = ".venv/bin/coverage report"
+coverage-xml-python = ".venv/bin/coverage xml -o backend/coverage.xml"
+coverage-frontend = "npm --prefix frontend/admin run coverage"
+coverage-changed = { sequence = ["coverage-run-python", "coverage-xml-python", "coverage-diff-python"] }
+coverage-diff-python = { shell = '.venv/bin/diff-cover backend/coverage.xml --compare-branch "${COVERAGE_BASE:-origin/main}" --fail-under 80' }
+benchmark = ".venv/bin/pytest backend/benchmarks --benchmark-only"
+docs = ".venv/bin/sphinx-build -n -W -b html docs docs/_build/html"
+check = { sequence = ["format-check", "lint", "type", "test"] }
