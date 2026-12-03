@@ -1,0 +1,12 @@
+{
+  "name": "mistergrey",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "postCreateCommand": "python -m pip install --user poetry==2.3.3 && poetry install && npm --prefix frontend/admin ci && npm --prefix frontend/admin exec -- playwright install --with-deps chromium && .venv/bin/prek install --prepare-hooks -t pre-commit -t commit-msg",
+  "postStartCommand": "grep -q 'mistergrey venv' ~/.bashrc || echo 'if [ -f \"$HOME/.bashrc\" ] && [ -f \"${containerWorkspaceFolder}/.venv/bin/activate\" ]; then . \"${containerWorkspaceFolder}/.venv/bin/activate\"; fi # mistergrey venv' >> ~/.bashrc",
+  "remoteUser": "vscode"
+}

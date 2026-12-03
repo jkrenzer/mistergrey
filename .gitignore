@@ -211,6 +211,12 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# Node and browser test artifacts
+node_modules/
+coverage/
+playwright-report/
+test-results/
+
 # PyPI configuration file
 .pypirc
 
