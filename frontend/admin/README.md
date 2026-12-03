@@ -13,7 +13,8 @@ npm test
 npm run coverage
 ```
 
-`npm run format` applies Prettier formatting, including HTML and Lit templates.
+Linting checks HTML files and Lit templates and verifies both rule sets with
+negative smoke cases; `npm run format` applies Prettier formatting to both.
 Tests normally use Playwright's installed Chromium. To use an existing compatible
 Chromium instead, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to its executable
 path before running tests or coverage.

@@ -11,23 +11,24 @@ The target development environment is Python 3.14, Poetry **2.3.3 or newer**,
 Node.js/npm, and Pandoc for optional document export. Older Poetry releases
 have a path traversal advisory. The devcontainer installs Poetry 2.3.3;
 otherwise, install Python 3.14 and a suitable Poetry release separately. From
-the repository root:
+the repository root, deactivate any other active virtual environment before
+running:
 
 ```sh
 POETRY_VIRTUALENVS_IN_PROJECT=true poetry env use 3.14
 POETRY_VIRTUALENVS_IN_PROJECT=true poetry install
 npm --prefix frontend/admin ci
+npm --prefix frontend/admin exec -- playwright install --with-deps chromium
 .venv/bin/poe check
 .venv/bin/poe docs
 ```
 
 These commands set up and check the Stage 0 scaffolding, not an implemented
 portal. `npm ci` requires the committed frontend lockfile. Frontend browser
-tests additionally require the Playwright
-Chromium browser and its system dependencies; after installing the frontend
-dependencies, run `npm --prefix frontend/admin exec -- playwright install --with-deps chromium`
-as appropriate for your platform. Consult Playwright's platform instructions
-if system dependencies must be installed separately.
+tests require the Playwright Chromium browser and its system dependencies.
+The installation command above may require elevated privileges; consult
+Playwright's platform instructions if system dependencies must be installed
+separately.
 
 The documentation sources are Markdown under [`docs/`](docs/index.md), built
 with Sphinx and MyST. See the [developer guide](docs/development.md) for the

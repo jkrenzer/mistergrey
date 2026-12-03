@@ -11,12 +11,14 @@ command is a setup blocker, not a passing check.
 
 Install Python 3.14, Poetry 2.3.3 or newer, and Node.js/npm. Older Poetry
 releases have a path traversal advisory. The devcontainer installs Poetry
-2.3.3. From the repository root:
+2.3.3. Deactivate any other active virtual environment before running these
+commands from the repository root:
 
 ```sh
 POETRY_VIRTUALENVS_IN_PROJECT=true poetry env use 3.14
 POETRY_VIRTUALENVS_IN_PROJECT=true poetry install
 npm --prefix frontend/admin ci
+npm --prefix frontend/admin exec -- playwright install --with-deps chromium
 .venv/bin/poe check
 .venv/bin/poe docs
 ```
